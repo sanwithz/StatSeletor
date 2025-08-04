@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องมือเลือกการทดสอบทางสถิติ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gasparesganga-jquery-loading-overlay@2.1.7/dist/loadingoverlay.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            background: linear-gradient(135deg, #e8f4f8 0%, #f0f8f0 100%);
+            font-family: 'Sarabun', sans-serif;
+        }
+        
+        .form-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .field-group {
+            background: linear-gradient(145deg, #f8fbff, #f0f8f8);
+            border: 1px solid #e1f0f5;
+        }
+        
+        .radio-option {
+            background: linear-gradient(145deg, #ffffff, #f8fbff);
+            border: 2px solid #e1f0f5;
+            transition: all 0.3s ease;
+        }
+        
+        .radio-option:hover {
+            border-color: #a8d8ea;
+            transform: translateY(-1px);
+        }
+        
+        .radio-option.selected {
+            border-color: #7fb3d3;
+            background: linear-gradient(145deg, #e8f4f8, #f0f8f8);
+        }
+        
+        .select-field, .number-field {
+            background: linear-gradient(145deg, #ffffff, #f8fbff);
+            border: 2px solid #e1f0f5;
+            transition: all 0.3s ease;
+        }
+        
+        .select-field:focus, .number-field:focus {
+            border-color: #7fb3d3;
+            box-shadow: 0 0 0 3px rgba(127, 179, 211, 0.1);
+        }
+        
+        .decide-btn {
+            background: linear-gradient(145deg, #7fb3d3, #5a9bd4);
+            transition: all 0.3s ease;
+        }
+        
+        .decide-btn:hover {
+            background: linear-gradient(145deg, #6ba3c7, #4a8bc4);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(127, 179, 211, 0.3);
+        }
+        
+        .result-card {
+            background: linear-gradient(145deg, #f0f8f8, #e8f4f8);
+            border: 2px solid #a8d8ea;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .thai-text {
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body class="min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-4xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-4 thai-text">
+                <i class="fas fa-chart-line text-blue-400 mr-3"></i>
+                เครื่องมือเลือกการทดสอบทางสถิติ
+            </h1>
+            <p class="text-lg text-gray-600 thai-text">ตอบคำถามเกี่ยวกับข้อมูลของคุณเพื่อหาการทดสอบทางสถิติที่เหมาะสม</p>
+        </div>
+
+        <!-- Main Form -->
+        <div class="form-container rounded-2xl shadow-xl p-8 mb-8">
+            <form id="statisticalForm">
+                <!-- Level of Measurement -->
+                <div class="field-group rounded-xl p-6 mb-6 fade-in">
+                    <label class="block text-lg font-semibold text-gray-700 mb-4 thai-text">
+                        <i class="fas fa-ruler text-blue-400 mr-2"></i>
+                        ระดับการวัด *
+                    </label>
+                    <select name="data_level" class="select-field w-full p-4 rounded-lg text-gray-700 font-medium thai-text" required>
+                        <option value="Continuous" selected>ข้อมูลต่อเนื่อง (ข้อมูลตัวเลขที่มีช่วงที่มีความหมาย)</option>
+                        <option value="Ordinal">ข้อมูลเรียงลำดับ (หมวดหมู่ที่มีการจัดอันดับ)</option>
+                        <option value="Nominal">ข้อมูลนามบัญญัติ (หมวดหมู่ที่ไม่มีการเรียงลำดับ)</option>
+                    </select>
+                </div>
+
+                <!-- Sample Size -->
+                <div class="field-group rounded-xl p-6 mb-6 fade-in">
+                    <label class="block text-lg font-semibold text-gray-700 mb-4 thai-text">
+                        <i class="fas fa-users text-green-400 mr-2"></i>
+                        ขนาดตัวอย่าง *
+                    </label>
+                    <input type="number" name="sample_size" min="1" class="number-field w-full p-4 rounded-lg text-gray-700 font-medium thai-text" placeholder="กรอกขนาดตัวอย่างของคุณ" required>
+                </div>
+
+                <!-- Distribution Known -->
+                <div class="field-group rounded-xl p-6 mb-6 fade-in">
+                    <label class="block text-lg font-semibold text-gray-700 mb-4 thai-text">
+                        <i class="fas fa-bell-curve text-purple-400 mr-2"></i>
+                        ทราบการแจกแจงของประชากรหรือไม่? *
+                    </label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="radio-option rounded-lg p-4 cursor-pointer" data-field="distribution_known" data-value="Yes">
+                            <input type="radio" name="distribution_known" value="Yes" class="hidden">
+                            <div class="text-center">
+                                <i class="fas fa-check-circle text-2xl text-green-500 mb-2"></i>
+                                <div class="font-semibold text-gray-700 thai-text">ทราบ</div>
+                            </div>
+                        </div>
+                        <div class="radio-option rounded-lg p-4 cursor-pointer" data-field="distribution_known" data-value="No">
+                            <input type="radio" name="distribution_known" value="No" class="hidden">
+                            <div class="text-center">
+                                <i class="fas fa-times-circle text-2xl text-red-500 mb-2"></i>
+                                <div class="font-semibold text-gray-700 thai-text">ไม่ทราบ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Variance Known -->
+                <div class="field-group rounded-xl p-6 mb-6 fade-in">
+                    <label class="block text-lg font-semibold text-gray-700 mb-4 thai-text">
+                        <i class="fas fa-chart-area text-orange-400 mr-2"></i>
+                        ทราบความแปรปรวนของประชากรหรือไม่? *
+                    </label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="radio-option rounded-lg p-4 cursor-pointer" data-field="variance_known" data-value="Yes">
+                            <input type="radio" name="variance_known" value="Yes" class="hidden">
+                            <div class="text-center">
+                                <i class="fas fa-check-circle text-2xl text-green-500 mb-2"></i>
+                                <div class="font-semibold text-gray-700 thai-text">ทราบ</div>
+                            </div>
+                        </div>
+                        <div class="radio-option rounded-lg p-4 cursor-pointer" data-field="variance_known" data-value="No">
+                            <input type="radio" name="variance_known" value="No" class="hidden">
+                            <div class="text-center">
+                                <i class="fas fa-times-circle text-2xl text-red-500 mb-2"></i>
+                                <div class="font-semibold text-gray-700 thai-text">ไม่ทราบ</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Number of Samples -->
+                <div class="field-group rounded-xl p-6 mb-6 fade-in">
+                    <label class="block text-lg font-semibold text-gray-700 mb-4 thai-text">
+                        <i class="fas fa-layer-group text-indigo-400 mr-2"></i>
+                        จำนวนกลุ่มตัวอย่าง *
+                    </label>
+                    <select name="sample_groups" class="select-field w-full p-4 rounded-lg text-gray-700 font-medium thai-text" required>
+                        <option value="One Sample" selected>กลุ่มตัวอย่างเดียว</option>
+                        <option value="Two Samples">สองกลุ่มตัวอย่าง</option>
+                    </select>
+                </div>
+
+                <!-- Sample Relationship (conditional) -->
+                <div id="sampleRelationshipField" class="field-group rounded-xl p-6 mb-6 fade-in" style="display: none;">
+                    <label class="block text-lg font-semibold text-gray-700 mb-4 thai-text">
+                        <i class="fas fa-link text-pink-400 mr-2"></i>
+                        ความสัมพันธ์ระหว่างกลุ่มตัวอย่าง *
+                    </label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="radio-option rounded-lg p-4 cursor-pointer" data-field="sample_relationship" data-value="Independent">
+                            <input type="radio" name="sample_relationship" value="Independent" class="hidden">
+                            <div class="text-center">
+                                <i class="fas fa-arrows-alt-h text-2xl text-blue-500 mb-2"></i>
+                                <div class="font-semibold text-gray-700 thai-text">อิสระ</div>
+                                <div class="text-sm text-gray-500 thai-text">กลุ่มคนต่างกัน</div>
+                            </div>
+                        </div>
+                        <div class="radio-option rounded-lg p-4 cursor-pointer" data-field="sample_relationship" data-value="Paired">
+                            <input type="radio" name="sample_relationship" value="Paired" class="hidden">
+                            <div class="text-center">
+                                <i class="fas fa-handshake text-2xl text-green-500 mb-2"></i>
+                                <div class="font-semibold text-gray-700 thai-text">จับคู่</div>
+                                <div class="text-sm text-gray-500 thai-text">กลุ่มคนเดียวกัน</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center">
+                    <button type="submit" class="decide-btn text-white font-bold py-4 px-8 rounded-xl text-lg shadow-lg thai-text">
+                        <i class="fas fa-magic mr-2"></i>
+                        หาการทดสอบทางสถิติที่เหมาะสม
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div id="resultsSection" class="result-card rounded-2xl shadow-xl p-8 mb-8" style="display: none;">
+            <div class="text-center mb-6">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4 thai-text">
+                    <i class="fas fa-lightbulb text-yellow-400 mr-3"></i>
+                    การทดสอบทางสถิติที่แนะนำ
+                </h2>
+            </div>
+            <div id="testRecommendation" class="text-center">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full mt-4">
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-4">
+    <div class="container mx-auto px-4 text-center text-sm">
+    <p>© <script>document.write(new Date().getFullYear());</script> Copyright | พัฒนาโดยครูสิทธิชาติ สิทธิ
+    <a href="https://www.facebook.com/SanwithzWebapp" target="_blank"><i class="fa-brands fa-facebook  text-blue-500 hover:text-blue-700"></i></a>
+    <a href="https://www.youtube.com/@Sanwithz" target="_blank"><i class="fa-brands fa-youtube text-red-500 hover:text-red-700"></i></a></p>
+    </div>
+    </footer>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // Handle radio button selections
+            $('.radio-option').click(function() {
+                const field = $(this).data('field');
+                const value = $(this).data('value');
+                
+                // Remove selected class from siblings
+                $(this).siblings('.radio-option').removeClass('selected');
+                $(this).siblings('.radio-option').find('input').prop('checked', false);
+                
+                // Add selected class and check radio
+                $(this).addClass('selected');
+                $(this).find('input').prop('checked', true);
+            });
+
+            // Show/hide sample relationship field
+            $('select[name="sample_groups"]').change(function() {
+                if ($(this).val() === 'Two Samples') {
+                    $('#sampleRelationshipField').slideDown(300);
+                } else {
+                    $('#sampleRelationshipField').slideUp(300);
+                    $('input[name="sample_relationship"]').prop('checked', false);
+                    $('.radio-option[data-field="sample_relationship"]').removeClass('selected');
+                }
+            });
+
+            // Form submission
+            $('#statisticalForm').submit(function(e) {
+                e.preventDefault();
+                
+                // Show loading
+                Swal.fire({
+                    title: 'กำลังประมวลผลคำตอบของคุณ...',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+
+                // Collect form data
+                const formData = {
+                    data_level: $('select[name="data_level"]').val(),
+                    sample_size: parseInt($('input[name="sample_size"]').val()),
+                    distribution_known: $('input[name="distribution_known"]:checked').val(),
+                    variance_known: $('input[name="variance_known"]:checked').val(),
+                    sample_groups: $('select[name="sample_groups"]').val(),
+                    sample_relationship: $('input[name="sample_relationship"]:checked').val() || 'N/A'
+                };
+
+                // Validate required fields
+                if (!formData.data_level || !formData.sample_size || !formData.distribution_known || 
+                    !formData.variance_known || !formData.sample_groups) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'ข้อมูลไม่ครบถ้วน',
+                        text: 'กรุณากรอกข้อมูลในช่องที่จำเป็นทั้งหมด'
+                    });
+                    return;
+                }
+
+                if (formData.sample_groups === 'Two Samples' && !formData.sample_relationship) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'ข้อมูลไม่ครบถ้วน',
+                        text: 'กรุณาระบุความสัมพันธ์ระหว่างกลุ่มตัวอย่าง'
+                    });
+                    return;
+                }
+
+                // Determine statistical test
+                setTimeout(() => {
+                    const recommendation = determineStatisticalTest(formData);
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'ผลลัพธ์พร้อมแล้ว!',
+                        text: 'คำแนะนำการทดสอบทางสถิติของคุณพร้อมแล้ว',
+                        timer: 1500,
+                        showConfirmButton: false
+                    }).then(() => {
+                        displayResults(recommendation);
+                        confetti({
+                            particleCount: 100,
+                            spread: 70,
+                            origin: { y: 0.6 }
+                        });
+                    });
+                }, 1500);
+            });
+
+            function determineStatisticalTest(data) {
+                let test = '';
+                let testEng = '';
+                let description = '';
+                let assumptions = [];
+
+                if (data.data_level === 'Continuous') {
+                    if (data.sample_groups === 'One Sample') {
+                        if (data.distribution_known === 'Yes' && data.variance_known === 'Yes') {
+                            test = 'การทดสอบ Z แบบกลุ่มตัวอย่างเดียว';
+                            testEng = 'One-Sample Z-Test';
+                            description = 'ใช้เมื่อทราบความแปรปรวนของประชากรและการแจกแจงเป็นแบบปกติ';
+                            assumptions = ['การแจกแจงปกติ', 'ทราบความแปรปรวนของประชากร', 'การสุ่มตัวอย่างแบบสุ่ม'];
+                        } else if (data.distribution_known === 'Yes' && data.variance_known === 'No') {
+                            test = 'การทดสอบ t แบบกลุ่มตัวอย่างเดียว';
+                            testEng = 'One-Sample t-Test';
+                            description = 'ใช้เมื่อไม่ทราบความแปรปรวนของประชากรแต่การแจกแจงเป็นแบบปกติ';
+                            assumptions = ['การแจกแจงปกติ', 'ไม่ทราบความแปรปรวนของประชากร', 'การสุ่มตัวอย่างแบบสุ่ม'];
+                        } else {
+                            if (data.sample_size >= 30) {
+                                test = 'การทดสอบ Z แบบกลุ่มตัวอย่างเดียว (ทฤษฎีขีดจำกัดกลาง)';
+                                testEng = 'One-Sample Z-Test (CLT)';
+                                description = 'ขนาดตัวอย่างใหญ่ทำให้สามารถใช้ทฤษฎีขีดจำกัดกลางได้';
+                                assumptions = ['ตัวอย่างขนาดใหญ่ (n≥30)', 'การสุ่มตัวอย่างแบบสุ่ม'];
+                            } else {
+                                test = 'การทดสอบแบบไม่อิงพารามิเตอร์ (Wilcoxon Signed-Rank)';
+                                testEng = 'Non-parametric Test (Wilcoxon Signed-Rank)';
+                                description = 'ใช้เมื่อไม่ทราบการแจกแจงและตัวอย่างมีขนาดเล็ก';
+                                assumptions = ['ไม่มีข้อสมมติเรื่องการแจกแจง', 'การสุ่มตัวอย่างแบบสุ่ม'];
+                            }
+                        }
+                    } else { // Two Samples
+                        if (data.sample_relationship === 'Independent') {
+                            if (data.distribution_known === 'Yes' && data.variance_known === 'Yes') {
+                                test = 'การทดสอบ Z แบบสองกลุ่มตัวอย่าง';
+                                testEng = 'Two-Sample Z-Test';
+                                description = 'ใช้สำหรับกลุ่มตัวอย่างอิสระที่ทราบความแปรปรวน';
+                                assumptions = ['การแจกแจงปกติ', 'ทราบความแปรปรวน', 'กลุ่มตัวอย่างอิสระ'];
+                            } else if (data.distribution_known === 'Yes' && data.variance_known === 'No') {
+                                test = 'การทดสอบ t แบบสองกลุ่มตัวอย่างอิสระ';
+                                testEng = 'Independent Two-Sample t-Test';
+                                description = 'ใช้สำหรับกลุ่มตัวอย่างอิสระที่ไม่ทราบความแปรปรวน';
+                                assumptions = ['การแจกแจงปกติ', 'ไม่ทราบความแปรปรวน', 'กลุ่มตัวอย่างอิสระ'];
+                            } else {
+                                if (data.sample_size >= 30) {
+                                    test = 'การทดสอบ Z แบบสองกลุ่มตัวอย่าง (ทฤษฎีขีดจำกัดกลาง)';
+                                    testEng = 'Two-Sample Z-Test (CLT)';
+                                    description = 'ตัวอย่างขนาดใหญ่ทำให้สามารถใช้ทฤษฎีขีดจำกัดกลางได้';
+                                    assumptions = ['ตัวอย่างขนาดใหญ่ (n≥30)', 'กลุ่มตัวอย่างอิสระ'];
+                                } else {
+                                    test = 'การทดสอบ Mann-Whitney U';
+                                    testEng = 'Mann-Whitney U Test';
+                                    description = 'การทดสอบแบบไม่อิงพารามิเตอร์สำหรับกลุ่มตัวอย่างอิสระ';
+                                    assumptions = ['กลุ่มตัวอย่างอิสระ', 'ไม่มีข้อสมมติเรื่องการแจกแจง'];
+                                }
+                            }
+                        } else { // Paired
+                            if (data.distribution_known === 'Yes') {
+                                test = 'การทดสอบ t แบบจับคู่';
+                                testEng = 'Paired t-Test';
+                                description = 'ใช้สำหรับกลุ่มตัวอย่างจับคู่/ขึ้นต่อกันที่มีการแจกแจงปกติ';
+                                assumptions = ['การแจกแจงปกติของผลต่าง', 'กลุ่มตัวอย่างจับคู่'];
+                            } else {
+                                if (data.sample_size >= 30) {
+                                    test = 'การทดสอบ t แบบจับคู่ (ทฤษฎีขีดจำกัดกลาง)';
+                                    testEng = 'Paired t-Test (CLT)';
+                                    description = 'ตัวอย่างขนาดใหญ่ทำให้สามารถใช้ทฤษฎีขีดจำกัดกลางได้';
+                                    assumptions = ['ตัวอย่างขนาดใหญ่ (n≥30)', 'กลุ่มตัวอย่างจับคู่'];
+                                } else {
+                                    test = 'การทดสอบ Wilcoxon Signed-Rank';
+                                    testEng = 'Wilcoxon Signed-Rank Test';
+                                    description = 'การทดสอบแบบไม่อิงพารามิเตอร์สำหรับกลุ่มตัวอย่างจับคู่';
+                                    assumptions = ['กลุ่มตัวอย่างจับคู่', 'ไม่มีข้อสมมติเรื่องการแจกแจง'];
+                                }
+                            }
+                        }
+                    }
+                } else if (data.data_level === 'Ordinal') {
+                    if (data.sample_groups === 'One Sample') {
+                        test = 'การทดสอบ Wilcoxon Signed-Rank';
+                        testEng = 'Wilcoxon Signed-Rank Test';
+                        description = 'การทดสอบแบบไม่อิงพารามิเตอร์สำหรับข้อมูลเรียงลำดับ';
+                        assumptions = ['ข้อมูลเรียงลำดับ', 'การสุ่มตัวอย่างแบบสุ่ม'];
+                    } else {
+                        if (data.sample_relationship === 'Independent') {
+                            test = 'การทดสอบ Mann-Whitney U';
+                            testEng = 'Mann-Whitney U Test';
+                            description = 'การทดสอบแบบไม่อิงพารามิเตอร์สำหรับกลุ่มตัวอย่างอิสระที่เป็นข้อมูลเรียงลำดับ';
+                            assumptions = ['ข้อมูลเรียงลำดับ', 'กลุ่มตัวอย่างอิสระ'];
+                        } else {
+                            test = 'การทดสอบ Wilcoxon Signed-Rank';
+                            testEng = 'Wilcoxon Signed-Rank Test';
+                            description = 'การทดสอบแบบไม่อิงพารามิเตอร์สำหรับกลุ่มตัวอย่างจับคู่ที่เป็นข้อมูลเรียงลำดับ';
+                            assumptions = ['ข้อมูลเรียงลำดับ', 'กลุ่มตัวอย่างจับคู่'];
+                        }
+                    }
+                } else { // Nominal
+                    if (data.sample_groups === 'One Sample') {
+                        test = 'การทดสอบไคสแควร์ความสอดคล้อง';
+                        testEng = 'Chi-Square Goodness of Fit Test';
+                        description = 'ทดสอบว่าตัวอย่างสอดคล้องกับการแจกแจงที่คาดหวังหรือไม่';
+                        assumptions = ['ข้อมูลนามบัญญัติ', 'ความถี่ที่คาดหวัง ≥ 5'];
+                    } else {
+                        test = 'การทดสอบไคสแควร์ความเป็นอิสระ';
+                        testEng = 'Chi-Square Test of Independence';
+                        description = 'ทดสอบความสัมพันธ์ระหว่างตัวแปรเชิงหมวดหมู่';
+                        assumptions = ['ข้อมูลนามบัญญัติ', 'ความถี่ที่คาดหวัง ≥ 5', 'การสังเกตอิสระ'];
+                    }
+                }
+
+                return { test, testEng, description, assumptions, data };
+            }
+
+            function displayResults(recommendation) {
+                const dataLevelThai = {
+                    'Continuous': 'ข้อมูลต่อเนื่อง',
+                    'Ordinal': 'ข้อมูลเรียงลำดับ',
+                    'Nominal': 'ข้อมูลนามบัญญัติ'
+                };
+
+                const sampleGroupsThai = {
+                    'One Sample': 'กลุ่มตัวอย่างเดียว',
+                    'Two Samples': 'สองกลุ่มตัวอย่าง'
+                };
+
+                const relationshipThai = {
+                    'Independent': 'อิสระ',
+                    'Paired': 'จับคู่',
+                    'N/A': 'ไม่ระบุ'
+                };
+
+                const resultsHtml = `
+                    <div class="bg-white rounded-xl p-6 mb-6 shadow-lg pulse-animation">
+                        <h3 class="text-2xl font-bold text-blue-600 mb-2 thai-text">${recommendation.test}</h3>
+                        <p class="text-gray-500 text-sm mb-4 italic">${recommendation.testEng}</p>
+                        <p class="text-gray-700 text-lg mb-4 thai-text">${recommendation.description}</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                            <div class="bg-blue-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-blue-800 mb-2 thai-text">
+                                    <i class="fas fa-list-check mr-2"></i>ข้อสมมติสำคัญ
+                                </h4>
+                                <ul class="text-blue-700 thai-text">
+                                    ${recommendation.assumptions.map(assumption => `<li class="mb-1">• ${assumption}</li>`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-green-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-green-800 mb-2 thai-text">
+                                    <i class="fas fa-info-circle mr-2"></i>สรุปข้อมูลของคุณ
+                                </h4>
+                                <ul class="text-green-700 thai-text">
+                                    <li class="mb-1">• ระดับการวัด: ${dataLevelThai[recommendation.data.data_level]}</li>
+                                    <li class="mb-1">• ขนาดตัวอย่าง: ${recommendation.data.sample_size}</li>
+                                    <li class="mb-1">• จำนวนกลุ่ม: ${sampleGroupsThai[recommendation.data.sample_groups]}</li>
+                                    ${recommendation.data.sample_relationship !== 'N/A' ? `<li class="mb-1">• ความสัมพันธ์: ${relationshipThai[recommendation.data.sample_relationship]}</li>` : ''}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                $('#testRecommendation').html(resultsHtml);
+                $('#resultsSection').slideDown(500);
+                
+                // Scroll to results
+                $('html, body').animate({
+                    scrollTop: $('#resultsSection').offset().top - 100
+                }, 800);
+            }
+        });
+    </script>
+</body>
+</html>
